@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+client/dist/
+electron/dist-electron/
+
+# Local storage, SQLite database & runtime config
+storage/
+storage-location.json
+
+# Environment files
+.env
+server/.env
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini

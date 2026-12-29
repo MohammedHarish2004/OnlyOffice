@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+    <title>Office Drive Server — Control Panel</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f1f5f9; color: #0f172a; padding: 20px; }
+      .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+      .brand { display: flex; align-items: center; gap: 12px; }
+      .logo { width: 40px; height: 40px; border-radius: 10px; background: #0078d4; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; }
+      h1 { font-size: 18px; font-weight: 700; }
+      .subtitle { font-size: 12px; color: #64748b; }
+      .badge { padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+      .badge-ready { background: #dcfce7; color: #166534; }
+      .badge-partial, .badge-starting { background: #fef3c7; color: #92400e; }
+      .badge-stopped { background: #fee2e2; color: #991b1b; }
+      .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+      .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; }
+      .card-title { font-size: 11px; font-weight: 600; text-transform: uppercase; color: #64748b; margin-bottom: 6px; }
+      .card-value { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+      .card-sub { font-size: 11px; color: #64748b; word-break: break-word; }
+      .ok { color: #15803d; }
+      .warn { color: #b45309; }
+      .err { color: #b91c1c; }
+      .lan-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+      .lan-url { font-family: Consolas, monospace; font-size: 15px; font-weight: 700; color: #0078d4; }
+      .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+      button { cursor: pointer; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; transition: all 0.15s; }
+      button:hover { background: #f8fafc; border-color: #94a3b8; }
+      button.primary { background: #0078d4; color: #fff; border-color: #0078d4; }
+      button.primary:hover { background: #006cbe; }
+      button.danger { background: #fff; color: #dc2626; border-color: #fecaca; }
+      button.danger:hover { background: #fef2f2; }
+      .logs-card { background: #0f172a; color: #e2e8f0; border-radius: 12px; padding: 12px; }
+      .logs-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: #94a3b8; }
+      .logs-body { height: 220px; overflow-y: auto; font-family: Consolas, monospace; font-size: 11px; line-height: 1.5; white-space: pre-wrap; }
+      .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 12px; color: #475569; }
+      label.checkbox { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="brand">
+        <div class="logo">OD</div>
+        <div>
+          <h1>Office Drive Server</h1>
+          <div class="subtitle">Central Windows Office PC Control Panel</div>
+        </div>
+      </div>
+      <span id="overall-badge" class="badge badge-starting">Checking...</span>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">Express Backend</div>
+        <div id="backend-status" class="card-value">Checking...</div>
+        <div id="backend-sub" class="card-sub">Port 3000</div>
+      </div>
+      <div class="card">
+        <div class="card-title">SQLite Database</div>
+        <div id="db-status" class="card-value">Checking...</div>
+        <div id="db-sub" class="card-sub">storage/onedrive.db</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Docker Desktop</div>
+        <div id="docker-status" class="card-value">Checking...</div>
+        <div id="docker-sub" class="card-sub">—</div>
+      </div>
+      <div class="card">
+        <div class="card-title">ONLYOFFICE Docs</div>
+        <div id="oo-status" class="card-value">Checking...</div>
+        <div id="oo-sub" class="card-sub">Port 8080</div>
+      </div>
+    </div>
+
+    <div class="lan-box">
+      <div>
+        <div class="card-title">Employee LAN Access URL (Open in Chrome / Edge)</div>
+        <div id="employee-url" class="lan-url">http://detecting...:3000</div>
+        <div id="lan-list" class="card-sub">Detecting network adapters...</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button id="btn-copy-url">Copy URL</button>
+        <button id="btn-refresh-ip">Refresh LAN IP</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="btn-start-all" class="primary">Start All Services</button>
+      <button id="btn-restart-backend">Restart Backend</button>
+      <button id="btn-stop-backend" class="danger">Stop Backend</button>
+      <button id="btn-start-oo">Start ONLYOFFICE</button>
+      <button id="btn-restart-oo">Restart ONLYOFFICE</button>
+      <button id="btn-open-app">Open Local App</button>
+      <button id="btn-open-storage">Open Storage Folder</button>
+    </div>
+
+    <div class="logs-card">
+      <div class="logs-header">
+        <span>Server &amp; Service Logs</span>
+        <button id="btn-clear-logs" style="padding:3px 8px; font-size:11px; background:#1e293b; color:#cbd5e1; border-color:#334155;">Clear</button>
+      </div>
+      <div id="logs-body" class="logs-body"></div>
+    </div>
+
+    <div class="footer">
+      <label class="checkbox">
+        <input type="checkbox" id="chk-autostart" />
+        <span>Start Office Drive automatically when Windows starts</span>
+      </label>
+      <button id="btn-quit" class="danger">Exit &amp; Shutdown</button>
+    </div>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>
